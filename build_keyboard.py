@@ -1,5 +1,9 @@
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
+from const_text import CB_MENU, BT_MENU, BT_BACK, CB_PAGE_PREFIX, BT_RANDOM, CB_RANDOM_PREFIX, BT_FORWARD, BT_ALL_GAMES, \
+    CB_ALL_GAMES, BT_NEXT_GAME, CB_GAME_ID_PREFIX, BT_RULE, BT_VIDEO_RULE
+
+
 class ButtonFactory:
 
     @staticmethod
@@ -14,22 +18,22 @@ class ButtonFactory:
         return self.callback(text, data)
 
     def build_key_menu(self) -> InlineKeyboardButton:
-        return self.callback('В меню', 'menu')
+        return self.callback(BT_MENU, CB_MENU)
 
     def build_key_back(self, page: int) -> InlineKeyboardButton:
-        return self.callback('⬅️ Назад', f'games_page:{page}')
+        return self.callback(BT_BACK, f'{CB_PAGE_PREFIX}:{page}')
 
     def build_key_random(self, items: str = '') -> InlineKeyboardButton:
-        return self.callback('Рандом', f'random:{items}')
+        return self.callback(BT_RANDOM, f'{CB_RANDOM_PREFIX}:{items}')
 
     def build_key_all_games(self) -> InlineKeyboardButton:
-        return self.callback("Все игры", "all_games")
+        return self.callback(BT_ALL_GAMES, CB_ALL_GAMES)
 
     def build_key_forward(self, page: int) -> InlineKeyboardButton:
-        return self.callback('Вперед ➡️', f'games_page:{page}')
+        return self.callback(BT_FORWARD, f'{CB_PAGE_PREFIX}:{page}')
 
     def build_key_next_game(self, game_id: int, page: int) -> InlineKeyboardButton:
-        return self.callback('Следующая игра', f'game_id:{game_id} {page}')
+        return self.callback(BT_NEXT_GAME, f'{CB_GAME_ID_PREFIX}:{game_id} {page}')
 
 class KeyboardBuilder:
     def __init__(self):
@@ -64,12 +68,12 @@ class KeyboardBuilder:
         create_kb = []
 
         if rules:
-            rules_key = self.btn.url('Правила', rules)
+            rules_key = self.btn.url(BT_RULE, rules)
 
             create_kb.append(rules_key)
 
         if video_rules:
-            video_rules_key = self.btn.url('Видео правила', video_rules)
+            video_rules_key = self.btn.url(BT_VIDEO_RULE, video_rules)
 
             create_kb.append(video_rules_key)
 
@@ -96,7 +100,7 @@ class KeyboardBuilder:
 
         create_kb = [
             [
-                self.btn.build_key_number_game(text=str(i + 1), data=f'game_id:{items[i]["id"]} {page}')
+                self.btn.build_key_number_game(text=str(i + 1), data=f'{CB_GAME_ID_PREFIX}:{items[i]["id"]} {page}')
                 for i in range(j, min(j + 3, count))
             ]
             for j in range(0, count, 3)

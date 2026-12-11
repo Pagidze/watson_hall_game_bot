@@ -1,0 +1,15 @@
+CB_MENU = 'menu'
+CB_PAGE_PREFIX = 'games_page'
+CB_RANDOM_PREFIX = 'random'
+CB_ALL_GAMES = 'all_games'
+CB_GAME_ID_PREFIX = 'game_id'
+
+
+BT_MENU = 'В меню'
+BT_BACK = '⬅️ Назад'
+BT_RANDOM = 'Рандом'
+BT_FORWARD = 'Вперед ➡️'
+BT_ALL_GAMES = 'Все игры'
+BT_NEXT_GAME = 'Следующая игра'
+BT_RULE = 'Правила'
+BT_VIDEO_RULE = 'Видео правила'

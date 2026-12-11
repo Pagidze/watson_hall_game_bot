@@ -7,6 +7,7 @@ from build_many_games_card import build_many_games_card
 from sqltotg import GameRepository
 from build_keyboard import KeyboardBuilder
 from config import PAGE_SIZE, MAX_RANDOM_HISTORY, BOT_TOKEN
+from const_text import CB_MENU, CB_PAGE_PREFIX, CB_GAME_ID_PREFIX
 
 bot = Bot(BOT_TOKEN)
 dp = Dispatcher()
@@ -21,7 +22,7 @@ async def show_main_menu(target: Message) -> None:
         reply_markup=kb.main_menu(),
     )
 
-@dp.message(Command("menu"))
+@dp.message(Command(CB_MENU))
 async def menu_command_handler(message: Message) -> None:
 
     await show_main_menu(message)
@@ -84,14 +85,14 @@ async def show_game_list(message: Message, page) -> None:
     await message.answer_media_group(media=media)
     await message.answer(**text)
 
-@dp.callback_query(F.data.startswith("games_page:"))
+@dp.callback_query(F.data.startswith(f"{CB_PAGE_PREFIX}:"))
 async def games_page_handler(clb: CallbackQuery) -> None:
 
     page = int(clb.data.split(":", maxsplit=1)[1])
 
     await show_game_list(clb.message, page)
 
-@dp.callback_query(F.data.startswith("game_id:"))
+@dp.callback_query(F.data.startswith(f"{CB_GAME_ID_PREFIX}:"))
 async def games_enter_handler(clb: CallbackQuery) -> None:
 
     id, page = map(int, (clb.data.split(":", maxsplit=1)[1]).split())
