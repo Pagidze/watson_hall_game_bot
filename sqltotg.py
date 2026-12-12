@@ -1,4 +1,3 @@
-from sql.models import Games
 from sql.sgl import get_game, get_games_page, get_next_id, get_random_item, get_count_games
 from domain import Game
 

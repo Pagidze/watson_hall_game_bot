@@ -1,22 +1,7 @@
 from dataclasses import dataclass
+from aiogram.types import (InlineKeyboardMarkup, FSInputFile, Message)
 
-from aiogram.types import (Message, InlineKeyboardMarkup, FSInputFile)
-from aiogram.types import InputMediaPhoto
-
-from build_keyboard import KeyboardBuilder
-from domain import Game
-from aiogram import Bot, Dispatcher, F
-from aiogram.types import (Message, CallbackQuery)
-from aiogram.filters import Command
-
-from build_game import build_game_message
-from build_many_games_card import build_many_games_card
 from mediatg import upload_photo, build_media_photos
-from sqltotg import GameRepository
-from config import PAGE_SIZE, MAX_RANDOM_HISTORY, BOT_TOKEN
-from const_text import CB_MENU, CB_PAGE_PREFIX, CB_GAME_ID_PREFIX, CB_ALL_GAMES, CB_RANDOM_PREFIX
-from typing import TYPE_CHECKING, Any
-
 from domain import Game
 from build_keyboard import KeyboardBuilder
 from aiogram.types import InlineKeyboardButton, InputMediaPhoto
@@ -85,11 +70,7 @@ class CardRenderer:
     def __init__(self, kb:  KeyboardBuilder):
         self.kb = kb
 
-    def game_card(self, game: Game|None, nav_row: list[InlineKeyboardButton]) -> GameCard|TextMessage:
-
-        """TODO: Убрать проверку отсюда"""
-        if not game:
-            return TextMessage(text='Лол, ошибка', markup=self.kb._markup([nav_row]))
+    def game_card(self, game: Game, nav_row: list[InlineKeyboardButton]) -> GameCard:
 
         photo = upload_photo(game.image)
 

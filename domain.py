@@ -1,8 +1,6 @@
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from sql.models import Games
 
-if TYPE_CHECKING:
-    from sql.models import Games
 
 @dataclass(frozen=True, slots=True)
 class Extension:

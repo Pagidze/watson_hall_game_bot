@@ -1,15 +1,14 @@
 from aiogram import Bot, Dispatcher, F
-from aiogram.types import (Message, CallbackQuery)
+from aiogram.types import (Message, CallbackQuery, InlineKeyboardButton)
 from aiogram.filters import Command
 
 from sqltotg import GameRepository
 from config import PAGE_SIZE, MAX_RANDOM_HISTORY, BOT_TOKEN
 from const_text import CB_MENU, CB_PAGE_PREFIX, CB_GAME_ID_PREFIX, CB_ALL_GAMES, CB_RANDOM_PREFIX
-from cards import TextMessage, GameCard, CatalogPage, CardRenderer
-
+from cards import TextMessage, CardRenderer
 from domain import Game
 from build_keyboard import KeyboardBuilder
-from aiogram.types import InlineKeyboardButton
+
 
 bot = Bot(BOT_TOKEN)
 dp = Dispatcher()
@@ -57,26 +56,18 @@ async def kb_random(items_list) -> tuple[Game|None, list[InlineKeyboardButton]]:
 async def random_handler(clb: CallbackQuery) -> None:
 
     game, keyboard = await kb_random(clb.data.split(":", maxsplit=1))
-    result = renderer.game_card(game, keyboard)
 
-    await result.send_message(clb.message)
+    if not game:
+        item = TextMessage(text='Лол, ошибка', markup=kb._markup([keyboard]))
+    else:
+        item = renderer.game_card(game, keyboard)
+
+    await item.send_message(clb.message)
 
 @dp.callback_query(F.data.in_([CB_ALL_GAMES]))
 async def all_games(clb: CallbackQuery) -> None:
 
     await show_game_list(clb.message, 1)
-
-async def game_list(page, page_size) ->  tuple[CatalogPage, GameCard]:
-
-    items, total_count = await db.get_game_page_data(page=page, page_size=page_size)
-    keyboard = kb.catalog_row(total_count, page, page_size)
-
-    if not items:
-        return TextMessage(text='Лол, ошибка', markup=self.kb._markup([nav_row]))
-
-    media, text = await renderer.catalog_page(items, keyboard, page)
-
-    return media, text
 
 async def show_game_list(message: Message, page) -> None:
 
@@ -107,7 +98,10 @@ async def games_enter_handler(clb: CallbackQuery) -> None:
     keyboard = kb.build_game_enter_row(page, await db.get_next_game_id(current_id=id))
 
     game = await db.get_game_by_id(id)
-    item = renderer.game_card(game, keyboard)
+    if not game:
+        item = TextMessage(text='Лол, ошибка', markup=kb._markup([keyboard]))
+    else:
+        item = renderer.game_card(game, keyboard)
     await item.send_message(clb.message)
 
 if __name__ == '__main__':
