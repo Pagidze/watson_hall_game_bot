@@ -1,10 +1,11 @@
 from dataclasses import dataclass
 from aiogram.types import (InlineKeyboardMarkup, FSInputFile, Message)
 
-from mediatg import upload_photo, build_media_photos
 from domain import Game
 from build_keyboard import KeyboardBuilder
 from aiogram.types import InlineKeyboardButton, InputMediaPhoto
+
+from mediatg import MediaLoader
 
 
 @dataclass(frozen=True, slots=True)
@@ -20,7 +21,7 @@ class TextMessage:
         )
 
     async def send_message(self, target: Message) -> None:
-         await target.answer(text=self.text, reply_markup=self.markup, parse_mode="HTML")
+         await target.answer(text=self.text, reply_markup=self.markup)
 
 @dataclass(frozen=True, slots=True)
 class GameCard:
@@ -39,8 +40,7 @@ class GameCard:
     async def send_message(self, target: Message) -> None:
          await target.answer_photo(caption=self.caption,
                                    photo=self.photo,
-                                   reply_markup=self.markup,
-                                   parse_mode="HTML")
+                                   reply_markup=self.markup)
 
 @dataclass(frozen=True, slots=True)
 class CatalogPage:
@@ -67,12 +67,13 @@ class CatalogPage:
 
 class CardRenderer:
 
-    def __init__(self, kb:  KeyboardBuilder):
+    def __init__(self, kb:  KeyboardBuilder, media: MediaLoader):
         self.kb = kb
+        self.media = media
 
     def game_card(self, game: Game, nav_row: list[InlineKeyboardButton]) -> GameCard:
 
-        photo = upload_photo(game.image)
+        photo = self.media.photo(game.image)
 
         caption = self._format_caption(game)
 
@@ -110,8 +111,7 @@ class CardRenderer:
 
         return text
 
-    @staticmethod
-    def _render_media(games) -> list[InputMediaPhoto]:
+    def _render_media(self, games) -> list[InputMediaPhoto]:
         paths = [game.image for game in games]
-        return build_media_photos(paths)
+        return self.media.album(paths)
 

@@ -1,9 +1,9 @@
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-from const_text import CB_MENU, BT_MENU, BT_BACK, CB_PAGE_PREFIX, BT_RANDOM, CB_RANDOM_PREFIX, BT_FORWARD, BT_ALL_GAMES, \
-    CB_ALL_GAMES, BT_NEXT_GAME, CB_GAME_ID_PREFIX, BT_RULE, BT_VIDEO_RULE
+from const_text import CB_MENU, BT_MENU, BT_BACK, BT_RANDOM, BT_FORWARD, BT_ALL_GAMES, BT_NEXT_GAME, BT_RULE, BT_VIDEO_RULE
 from domain import Extension
+from callback import PageCb, RandomCb, GameCb
 
 
 class ButtonFactory:
@@ -23,19 +23,19 @@ class ButtonFactory:
         return self.callback(BT_MENU, CB_MENU)
 
     def build_key_back(self, page: int) -> InlineKeyboardButton:
-        return self.callback(BT_BACK, f'{CB_PAGE_PREFIX}:{page}')
+        return self.callback(BT_BACK, PageCb(page=page).pack())
 
     def build_key_random(self, items: str = '') -> InlineKeyboardButton:
-        return self.callback(BT_RANDOM, f'{CB_RANDOM_PREFIX}:{items}')
+        return self.callback(BT_RANDOM, RandomCb(items=items).pack())
 
     def build_key_all_games(self) -> InlineKeyboardButton:
-        return self.callback(BT_ALL_GAMES, CB_ALL_GAMES)
+        return self.callback(BT_ALL_GAMES, PageCb(page=1).pack())
 
     def build_key_forward(self, page: int) -> InlineKeyboardButton:
-        return self.callback(BT_FORWARD, f'{CB_PAGE_PREFIX}:{page}')
+        return self.callback(BT_FORWARD, PageCb(page=page).pack())
 
     def build_key_next_game(self, game_id: int, page: int) -> InlineKeyboardButton:
-        return self.callback(BT_NEXT_GAME, f'{CB_GAME_ID_PREFIX}:{game_id} {page}')
+        return self.callback(BT_NEXT_GAME, GameCb(page=page, id=game_id).pack())
 
 class KeyboardBuilder:
     def __init__(self):
@@ -95,7 +95,7 @@ class KeyboardBuilder:
 
         create_kb = InlineKeyboardBuilder()
         for index, value in enumerate(games):
-            create_kb.add(self.btn.callback(text=str(index + 1), data=f'{CB_GAME_ID_PREFIX}:{value.id} {page}'))
+            create_kb.add(self.btn.callback(text=str(index + 1), data=GameCb(page=page, id=value.id).pack()))
 
         create_kb.adjust(3)
         create_kb.row(*external_kb)
