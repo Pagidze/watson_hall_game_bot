@@ -35,5 +35,5 @@ class Games(Base):
     video_rules = Column(Text)
     is_available = Column(Boolean, default=True)
     borrowed_by = Column(BigInteger, ForeignKey("Users.user_id"))
-    extension = Column(JSON, nullable=False, server_default="{}")
+    extensions = Column(JSON, nullable=False, server_default="{}")
 

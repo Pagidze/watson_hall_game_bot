@@ -1,7 +1,9 @@
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from const_text import CB_MENU, BT_MENU, BT_BACK, CB_PAGE_PREFIX, BT_RANDOM, CB_RANDOM_PREFIX, BT_FORWARD, BT_ALL_GAMES, \
     CB_ALL_GAMES, BT_NEXT_GAME, CB_GAME_ID_PREFIX, BT_RULE, BT_VIDEO_RULE
+from domain import Extension
 
 
 class ButtonFactory:
@@ -60,58 +62,46 @@ class KeyboardBuilder:
 
         return row
 
-    def build_game_enter_row(self, page: int, game_id: int) -> list[InlineKeyboardButton]:
-        return [self.btn.build_key_menu(), self.btn.build_key_back(page), self.btn.build_key_next_game(game_id, page)]
+    def build_game_enter_row(self, page: int, game_id: int|None) -> list[InlineKeyboardButton]:
+        if game_id:
+            return [self.btn.build_key_menu(), self.btn.build_key_back(page), self.btn.build_key_next_game(game_id, page)]
+        else:
+            return [self.btn.build_key_menu(), self.btn.build_key_back(page)]
 
-    def game_card(self, rules, video_rules, extension, external_kb):
+    def game_card(self, rules: str, video_rules: str, extensions: tuple[Extension], external_kb) -> InlineKeyboardMarkup:
 
-        create_kb = []
+        create_kb = InlineKeyboardBuilder()
 
         if rules:
             rules_key = self.btn.url(BT_RULE, rules)
-
-            create_kb.append(rules_key)
+            create_kb.add(rules_key)
 
         if video_rules:
             video_rules_key = self.btn.url(BT_VIDEO_RULE, video_rules)
+            create_kb.add(video_rules_key)
 
-            create_kb.append(video_rules_key)
+        if extensions:
 
-        kb = [create_kb]
+            for extension in extensions:
+                create_kb.add(self.btn.url(extension.title, extension.url))
 
-        if extension:
-
-            for j in range(0, len(extension['data']), 2):
-                kb.append([
-                    self.btn.url(extension['data'][i]['title'], extension['data'][i]['url'])
-                    for i in range(j, min(j + 2, len(extension['data'])))
-                ])
-
-        kb.append(external_kb)
-
-        # Создаем объект инлайн-клавиатуры
-        keyboard = self._markup(kb)
+        create_kb.adjust(2)
+        create_kb.row(*external_kb)
+        keyboard = create_kb.as_markup()
 
         return keyboard
 
-    def many_games(self, items, external_kb, page):
+    def many_games(self, items, external_kb, page: int) -> InlineKeyboardMarkup:
 
         count = len(items)
 
-        create_kb = [
-            [
-                self.btn.build_key_number_game(text=str(i + 1), data=f'{CB_GAME_ID_PREFIX}:{items[i]["id"]} {page}')
-                for i in range(j, min(j + 3, count))
-            ]
-            for j in range(0, count, 3)
-        ]
+        create_kb = InlineKeyboardBuilder()
+        for i in range(count):
+            create_kb.add(self.btn.callback(text=str(i + 1), data=f'{CB_GAME_ID_PREFIX}:{items[i]["id"]} {page}'))
 
-        create_kb.append(external_kb)
+        create_kb.adjust(3)
+        create_kb.row(*external_kb)
 
-        # Создаем объект инлайн-клавиатуры
-        keyboard = self._markup(create_kb)
+        keyboard = create_kb.as_markup()
 
         return keyboard
-
-btn = ButtonFactory
-kb = KeyboardBuilder

@@ -3,6 +3,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from config import DATABASE_URL
+from sql.models import Games
 
 DB_URL = DATABASE_URL
 engine = create_async_engine(url=DATABASE_URL)
@@ -20,88 +21,80 @@ def connection(method):
     return wrapper
 
 @connection
-async def get_all_dates(model, session):
+async def get_all_dates(session) -> list[Games]:
 
-    items = await session.execute(select(model))
-    result = items.scalars().all()
+    items = await session.execute(select(Games))
 
-    return [r.to_dict() for r in result]
+    return items.scalars().all()
 
 @connection
-async def get_count_games(model, session):
+async def get_count_games(session) -> int:
 
-    total_stmt = select(func.count()).select_from(model)
+    total_stmt = select(func.count()).select_from(Games)
     return (await session.execute(total_stmt)).scalar_one()
 
 @connection
-async def get_random_item(model, session: AsyncSession, id_list=None):
+async def get_random_item(session: AsyncSession, id_list=None) -> Games|None:
 
-    stmt = select(model)
+    stmt = select(Games)
     if id_list:
-        stmt = stmt.where(model.id.notin_(id_list))
+        stmt = stmt.where(Games.id.notin_(id_list))
 
     stmt = stmt.order_by(func.random()).limit(1)
     result = await session.execute(stmt)
 
-    return result.scalar_one_or_none().to_dict()
+    return result.scalar_one_or_none()
 
 @connection
 async def get_next_id(
-    model,
     session: AsyncSession,
-    current_id: int,):
+    current_id: int,) -> int|None:
     # 1. Ищем ближайшую следующую игру после current_id
     stmt = (
-        select(model.id)
-        .where(model.id > current_id)
-        .order_by(model.id.asc())
+        select(Games.id)
+        .where(Games.id > current_id)
+        .order_by(Games.id.asc())
         .limit(1)
     )
     next_id = (await session.execute(stmt)).scalar_one_or_none()
 
     if next_id is None:
-        first_stmt = select(model.id).order_by(model.id.asc()).limit(1)
+        first_stmt = select(Games.id).order_by(Games.id.asc()).limit(1)
         next_id = (await session.execute(first_stmt)).scalar_one_or_none()
 
     return next_id
 
 
 @connection
-async def get_games_page(model,
-                        session: AsyncSession,
+async def get_games_page(session: AsyncSession,
                         *,
                         page: int = 1,
                         page_size: int = 6
-                        ):
+                        ) -> list[Games]|None:
 
     safe_page = max(1, page)
     offset = (safe_page - 1) * page_size
 
-    total_stmt = select(func.count()).select_from(model)
-    total_count = (await session.execute(total_stmt)).scalar_one()
-
     stmt = (
-        select(model)
-        .order_by(model.id)
+        select(Games)
+        .order_by(Games.id)
         .offset(offset)
         .limit(page_size)
     )
 
-    result = await session.execute(stmt)
+    items = await session.execute(stmt)
 
-    items = [row.to_dict() for row in result.scalars().all()]
-
-    return items, total_count
+    return list(items.scalars().all())
 
 @connection
-async def get_game(model, session: AsyncSession, game_id):
+async def get_game (session: AsyncSession, game_id) -> list[Games]:
 
     stmt = (
-        select(model).
-        where(model.id == game_id)
+        select(Games).
+        where(Games.id == game_id)
     )
 
     result = await session.execute(stmt)
-    items = [row.to_dict() for row in result.scalars().all()]
+    items = [row for row in result.scalars().all()]
 
     return items
