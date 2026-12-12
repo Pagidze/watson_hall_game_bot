@@ -1,10 +1,8 @@
 from mediatg import build_media_photos
 from typing import TYPE_CHECKING, Any
-
-if TYPE_CHECKING:
-    from domain import Game
-    from build_keyboard import KeyboardBuilder
-    from aiogram.types import InlineKeyboardButton, InputMediaPhoto
+from domain import Game
+from build_keyboard import KeyboardBuilder
+from aiogram.types import InlineKeyboardButton, InputMediaPhoto
 
 
 async def build_many_games_card(items:list[Game]| None,
@@ -27,4 +25,4 @@ async def build_many_games_card(items:list[Game]| None,
 
     keyboard = kb.many_games(items, keyboard, page)
 
-    return media, {'text': text, 'parse_mode': "HTML", 'reply_markup': keyboard}
+    return media, {'text': text, 'reply_markup': keyboard}

@@ -91,13 +91,11 @@ class KeyboardBuilder:
 
         return keyboard
 
-    def many_games(self, items, external_kb, page: int) -> InlineKeyboardMarkup:
-
-        count = len(items)
+    def many_games(self, games, external_kb, page: int) -> InlineKeyboardMarkup:
 
         create_kb = InlineKeyboardBuilder()
-        for i in range(count):
-            create_kb.add(self.btn.callback(text=str(i + 1), data=f'{CB_GAME_ID_PREFIX}:{items[i]["id"]} {page}'))
+        for index, value in enumerate(games):
+            create_kb.add(self.btn.callback(text=str(index + 1), data=f'{CB_GAME_ID_PREFIX}:{value.id} {page}'))
 
         create_kb.adjust(3)
         create_kb.row(*external_kb)
