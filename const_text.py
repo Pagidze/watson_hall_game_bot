@@ -3,7 +3,9 @@ CB_PAGE_PREFIX = "games_page"
 CB_RANDOM_PREFIX = "random"
 CB_ALL_GAMES = "all_games"
 CB_GAME_ID_PREFIX = "game_id"
-
+CB_SEARCH_NAME = 'search_name'
+CB_SEARCH_FILTER = 'search_filter'
+CB_AGAIN = 'search_again'
 
 BT_MENU = "В меню"
 BT_BACK = "⬅️ Назад"
@@ -13,3 +15,6 @@ BT_ALL_GAMES = "Все игры"
 BT_NEXT_GAME = "Следующая игра"
 BT_RULE = "Правила"
 BT_VIDEO_RULE = "Видео правила"
+BT_SEARCH_NAME = 'Поиск по имени'
+BT_SEARCH_FILTER = 'Фильтр'
+BT_AGAIN = 'Попробуй еще раз'

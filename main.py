@@ -5,7 +5,7 @@ from aiogram.enums import ParseMode
 from repository import GameRepository
 from cards import CardRenderer
 from build_keyboard import KeyboardBuilder
-from handlers import catalog, menu, random_game
+from handlers import catalog, menu, random_game, search_name
 from settings import Settings
 from mediatg import MediaLoader
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
@@ -22,7 +22,7 @@ media = MediaLoader(settings.image_dir)
 renderer = CardRenderer(kb, media)
 dp = Dispatcher(db=db, kb=kb, renderer=renderer, settings=settings)
 
-dp.include_routers(menu.router, random_game.router, catalog.router)
+dp.include_routers(menu.router, random_game.router, catalog.router, search_name.router)
 
 if __name__ == '__main__':
     dp.run_polling(bot)

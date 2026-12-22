@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from aiogram.types import (InlineKeyboardMarkup, FSInputFile, Message)
+from aiogram.types import (InlineKeyboardMarkup, FSInputFile, Message, CallbackQuery)
 
 from domain import Game
 from build_keyboard import KeyboardBuilder

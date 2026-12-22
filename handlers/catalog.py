@@ -51,7 +51,6 @@ async def games_enter_handler(clb: CallbackQuery,
                               db: GameRepository,
                               kb: KeyboardBuilder,
                               renderer: CardRenderer) -> None:
-
     keyboard = kb.build_game_enter_row(callback_data.page, await db.get_next_game_id(current_id=callback_data.id))
 
     game = await db.get_game_by_id(callback_data.id)

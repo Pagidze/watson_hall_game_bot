@@ -1,9 +1,19 @@
 from domain import Game
 from sqlalchemy.ext.asyncio import async_sessionmaker
-from sqlalchemy import func, select
+from sqlalchemy import func, select, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from sql.models import Games
+
+def normalize(text: str) -> str:
+    return " ".join(text.lower().replace("ё", "е").split())
+
+def escape_like(text: str) -> str:
+    return (
+        text.replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
+    )
 
 class GameRepository:
     def __init__(self, session_maker: async_sessionmaker[AsyncSession]) -> None:
@@ -101,3 +111,25 @@ class GameRepository:
         if items:
             return Game.from_row(items)
         return None
+
+    async def search_by_title(self, query: str, threshold: float, limit: int = 6) -> list[Game]:
+        q = normalize(query)
+        if not q:
+            return []
+
+        pattern = f"%{escape_like(q)}%"
+        sim = func.greatest(
+            func.similarity(func.lower(Games.title), q),
+            func.similarity(func.lower(func.coalesce(Games.original_name, "")), q),
+        )
+        stmt = (
+            select(Games)
+            .where(or_(sim > threshold, Games.title.ilike(pattern, escape="\\")))
+            .order_by(sim.desc())
+            .limit(limit)
+        )
+
+        async with self._session_maker() as session:
+            rows = (await session.execute(stmt)).scalars().all()
+
+        return [Game.from_row(row) for row in rows]

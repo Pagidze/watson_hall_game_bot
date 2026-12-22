@@ -18,3 +18,4 @@ class Settings(BaseSettings):
     page_size: int = 6
     max_random_history: int = 5
     image_dir: Path = BASE_DIR / "image"
+    search_threshold: float = 0.3
